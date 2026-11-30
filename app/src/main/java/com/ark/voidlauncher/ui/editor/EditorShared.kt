@@ -26,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 
@@ -94,14 +95,21 @@ internal fun EditorHint(text: String, isError: Boolean = false) {
  * Compact outlined action. The visible border and padding make adjacent
  * actions read as separate buttons instead of one run of text.
  */
+// Shared alpha tokens for bordered action buttons so the drawer and editor stay in sync.
+const val BorderedButtonBorderAlpha = 0.65f
+const val BorderedButtonMutedBorderAlpha = 0.6f
+const val BorderedButtonMutedColorAlpha = 0.75f
+
 @Composable
 internal fun EditorTextAction(
     text: String,
     onClick: () -> Unit,
     enabled: Boolean = true,
     modifier: Modifier = Modifier,
+    color: Color? = null,
+    borderAlpha: Float = BorderedButtonBorderAlpha,
 ) {
-    val color = if (enabled) {
+    val resolvedColor = color ?: if (enabled) {
         MaterialTheme.colorScheme.primary
     } else {
         MaterialTheme.colorScheme.onSurface.copy(alpha = DisabledAlpha)
@@ -109,8 +117,8 @@ internal fun EditorTextAction(
     OutlinedButton(
         onClick = onClick,
         enabled = enabled,
-        border = BorderStroke(1.dp, color.copy(alpha = 0.65f)),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = color),
+        border = BorderStroke(1.dp, resolvedColor.copy(alpha = borderAlpha)),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = resolvedColor),
         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
         modifier = modifier,
     ) {

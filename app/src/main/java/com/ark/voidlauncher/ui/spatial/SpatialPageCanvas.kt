@@ -35,7 +35,6 @@ import com.ark.voidlauncher.domain.edgeForGesture
 import com.ark.voidlauncher.ui.grid.GridGeometry
 import com.ark.voidlauncher.ui.grid.PageGrid
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
 
 /**

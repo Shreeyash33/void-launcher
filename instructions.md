@@ -2,6 +2,18 @@
 
 Read `agent.md` first. Back up before editing, keep edits inside this workspace, and let the lead run Gradle and device checks.
 
+## Workspace boundaries (2026-11-23)
+
+The repository was split into three sibling folders under `D:\projects\Void Launcher`:
+
+| Folder | Owner | Rule |
+|---|---|---|
+| `Android\` | This project only | All Android work, git, builds, docs and backups live here. Run git/Gradle from this folder. |
+| `Web\` | Separate web session | Do not edit or commit anything here. The web-editor contract now lives at `Web\WEB_EDITOR_HANDOFF.md` (moved from the old `web_editor\`). |
+| `Shared\` | Both sessions | The only cross-project data-sync area. Read/write sync artifacts here; never treat it as scratch space. |
+
+Never work outside `Android\` except for explicit, read-only access to `Shared\`. Do not resurrect the old root-level `web_editor\` path.
+
 ## Where to edit
 
 | Change | Location |

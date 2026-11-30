@@ -71,8 +71,10 @@ import com.ark.voidlauncher.data.backup.BackedUpBackground
 import com.ark.voidlauncher.data.backup.BackedUpItem
 import com.ark.voidlauncher.data.backup.CustomWidgetBundleManager
 import com.ark.voidlauncher.data.backup.CustomWidgetBundleValidator
+import com.ark.voidlauncher.data.backup.DeviceIdentity
 import com.ark.voidlauncher.data.backup.DeviceInventory
 import com.ark.voidlauncher.data.backup.DeviceInventoryManager
+import com.ark.voidlauncher.data.backup.DeviceScreen
 import com.ark.voidlauncher.data.backup.InventoryApp
 import com.ark.voidlauncher.data.backup.InventorySystemWidget
 import com.ark.voidlauncher.data.background.BackgroundRepository
@@ -272,8 +274,34 @@ class MainActivity : ComponentActivity() {
                         minRowSpan = maxOf(1, ceil(info.minHeight / 40f).toInt()),
                     )
                 }.sortedBy { it.label.lowercase(Locale.US) }
+                val metrics = context.resources.displayMetrics
+                val widthPx = metrics.widthPixels
+                val heightPx = metrics.heightPixels
+                val orientation = if (widthPx >= heightPx) "LANDSCAPE" else "PORTRAIT"
+                val (w, h) = if (orientation == "PORTRAIT") widthPx to heightPx else heightPx to widthPx
+                val aspect = if (h > 0) w.toFloat() / h.toFloat() else 0f
+                val device = DeviceIdentity(
+                    manufacturer = Build.MANUFACTURER ?: "",
+                    brand = Build.BRAND ?: "",
+                    model = Build.MODEL ?: "",
+                    device = Build.DEVICE ?: "",
+                    name = (Build.MODEL ?: "").ifBlank { Build.DEVICE ?: "" },
+                    androidVersion = Build.VERSION.RELEASE ?: "",
+                    sdkInt = Build.VERSION.SDK_INT,
+                    screen = DeviceScreen(
+                        widthPx = w,
+                        heightPx = h,
+                        densityDpi = metrics.densityDpi,
+                        density = metrics.density,
+                        orientation = orientation,
+                        aspectRatio = aspect,
+                    ),
+                )
                 return DeviceInventory(
                     generatedAt = timestamp,
+                    launcherVersion = "0.6.0",
+                    contractVersion = 1,
+                    device = device,
                     builtInWidgets = BuiltInWidgetKind.entries.map { it.name },
                     apps = apps.map { InventoryApp(it.packageName, it.label) },
                     systemWidgets = systemWidgets,
@@ -322,8 +350,9 @@ class MainActivity : ComponentActivity() {
                                 pageCoordX = page.coordX,
                                 pageCoordY = page.coordY,
                                 itemType = item.itemType,
-                                col = item.col,
-                                row = item.row,
+                                // Backup contract is 1-based; DB storage is 0-based.
+                                col = item.col + 1,
+                                row = item.row + 1,
                                 colSpan = item.colSpan,
                                 rowSpan = item.rowSpan,
                                 referenceId = run {

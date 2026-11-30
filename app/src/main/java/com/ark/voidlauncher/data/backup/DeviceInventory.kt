@@ -10,11 +10,34 @@ import org.json.JSONObject
 data class DeviceInventory(
     val version: Int = INVENTORY_VERSION,
     val generatedAt: String,
+    val launcherVersion: String = "0.6.0",
+    val contractVersion: Int = INVENTORY_VERSION,
+    val device: DeviceIdentity? = null,
     val gridCols: Int = PageInfo.DEFAULT_GRID_COLS,
     val gridRows: Int = PageInfo.DEFAULT_GRID_ROWS,
     val builtInWidgets: List<String>,
     val apps: List<InventoryApp>,
     val systemWidgets: List<InventorySystemWidget>,
+)
+
+data class DeviceIdentity(
+    val manufacturer: String,
+    val brand: String,
+    val model: String,
+    val device: String,
+    val name: String,
+    val androidVersion: String,
+    val sdkInt: Int,
+    val screen: DeviceScreen,
+)
+
+data class DeviceScreen(
+    val widthPx: Int,
+    val heightPx: Int,
+    val densityDpi: Int,
+    val density: Float,
+    val orientation: String,
+    val aspectRatio: Float,
 )
 
 data class InventoryApp(val packageName: String, val label: String)
@@ -39,6 +62,27 @@ object DeviceInventoryManager {
         JSONObject().apply {
             put("version", INVENTORY_VERSION)
             put("generatedAt", inventory.generatedAt)
+            put("launcherVersion", inventory.launcherVersion)
+            put("contractVersion", inventory.contractVersion)
+            inventory.device?.let { dev ->
+                put("device", JSONObject().apply {
+                    put("manufacturer", dev.manufacturer)
+                    put("brand", dev.brand)
+                    put("model", dev.model)
+                    put("device", dev.device)
+                    put("name", dev.name)
+                    put("androidVersion", dev.androidVersion)
+                    put("sdkInt", dev.sdkInt)
+                    put("screen", JSONObject().apply {
+                        put("widthPx", dev.screen.widthPx)
+                        put("heightPx", dev.screen.heightPx)
+                        put("densityDpi", dev.screen.densityDpi)
+                        put("density", dev.screen.density.toDouble())
+                        put("orientation", dev.screen.orientation)
+                        put("aspectRatio", dev.screen.aspectRatio.toDouble())
+                    })
+                })
+            }
             put("grid", JSONObject().put("cols", inventory.gridCols).put("rows", inventory.gridRows))
             put("builtInWidgets", JSONArray(inventory.builtInWidgets))
             put("apps", JSONArray().apply {
@@ -64,9 +108,33 @@ object DeviceInventoryManager {
         val root = JSONObject(json)
         if (root.optInt("version", -1) != INVENTORY_VERSION) return@runCatching null
         val grid = root.getJSONObject("grid")
+        val device = if (root.has("device") && !root.isNull("device")) {
+            val d = root.getJSONObject("device")
+            val s = d.getJSONObject("screen")
+            DeviceIdentity(
+                manufacturer = d.optString("manufacturer", ""),
+                brand = d.optString("brand", ""),
+                model = d.optString("model", ""),
+                device = d.optString("device", ""),
+                name = d.optString("name", ""),
+                androidVersion = d.optString("androidVersion", ""),
+                sdkInt = d.optInt("sdkInt", 0),
+                screen = DeviceScreen(
+                    widthPx = s.optInt("widthPx", 0),
+                    heightPx = s.optInt("heightPx", 0),
+                    densityDpi = s.optInt("densityDpi", 0),
+                    density = s.optDouble("density", 0.0).toFloat(),
+                    orientation = s.optString("orientation", "PORTRAIT"),
+                    aspectRatio = s.optDouble("aspectRatio", 0.0).toFloat(),
+                ),
+            )
+        } else null
         DeviceInventory(
             version = INVENTORY_VERSION,
             generatedAt = root.getString("generatedAt"),
+            launcherVersion = root.optString("launcherVersion", "0.6.0"),
+            contractVersion = root.optInt("contractVersion", INVENTORY_VERSION),
+            device = device,
             gridCols = grid.getInt("cols"),
             gridRows = grid.getInt("rows"),
             builtInWidgets = root.getJSONArray("builtInWidgets").let { array ->

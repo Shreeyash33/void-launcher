@@ -658,8 +658,9 @@ class LauncherRepository(
                     GridItemEntity(
                         pageId = pageId,
                         itemType = item.itemType,
-                        col = item.col,
-                        row = item.row,
+                        // Backup contract is 1-based; DB storage is 0-based.
+                        col = (item.col - 1).coerceAtLeast(0),
+                        row = (item.row - 1).coerceAtLeast(0),
                         colSpan = item.colSpan,
                         rowSpan = item.rowSpan,
                         referenceId = referenceId,

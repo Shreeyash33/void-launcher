@@ -1,10 +1,8 @@
 package com.ark.voidlauncher.ui.drawer
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,10 +14,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
@@ -36,6 +32,10 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.dp
 import com.ark.voidlauncher.AppInfo
+import com.ark.voidlauncher.ui.editor.BorderedButtonBorderAlpha
+import com.ark.voidlauncher.ui.editor.BorderedButtonMutedBorderAlpha
+import com.ark.voidlauncher.ui.editor.BorderedButtonMutedColorAlpha
+import com.ark.voidlauncher.ui.editor.EditorTextAction
 
 /**
  * Text-only app drawer. The search field takes focus as soon as the overlay is
@@ -183,26 +183,19 @@ private fun DrawerRow(
             color = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier.weight(1f),
         )
-        val editColor = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f)
-        OutlinedButton(
+        val editColor = MaterialTheme.colorScheme.onBackground.copy(alpha = BorderedButtonMutedColorAlpha)
+        EditorTextAction(
+            text = "EDIT",
             onClick = onCustomize,
-            border = BorderStroke(1.dp, editColor.copy(alpha = 0.6f)),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = editColor),
-            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-        ) {
-            Text(text = "EDIT", style = MaterialTheme.typography.labelSmall)
-        }
+            color = editColor,
+            borderAlpha = BorderedButtonMutedBorderAlpha,
+        )
         val pinColor = MaterialTheme.colorScheme.primary
-        OutlinedButton(
+        EditorTextAction(
+            text = if (isPinned) "REMOVE" else "PIN",
             onClick = onTogglePin,
-            border = BorderStroke(1.dp, pinColor.copy(alpha = 0.65f)),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = pinColor),
-            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-        ) {
-            Text(
-                text = if (isPinned) "REMOVE" else "PIN",
-                style = MaterialTheme.typography.labelSmall,
-            )
-        }
+            color = pinColor,
+            borderAlpha = BorderedButtonBorderAlpha,
+        )
     }
 }
