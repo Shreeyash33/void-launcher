@@ -2,6 +2,13 @@
 
 Read `agent.md` first. Back up before editing, keep edits inside this workspace, and let the lead run Gradle and device checks.
 
+## Design preferences (user, 2026-11-30)
+
+- Settings opens **full-screen**, never as a modal with a separate background/scrim.
+- **No rounded corners** anywhere (buttons, cards, panels, chips, containers) — sharp corners only.
+- Default text font is **Inter**.
+- App drawer page label sizing is currently wrong and must be fixed (deferred).
+
 ## Workspace boundaries (2026-11-23)
 
 The repository was split into three sibling folders under `D:\projects\Void Launcher`:

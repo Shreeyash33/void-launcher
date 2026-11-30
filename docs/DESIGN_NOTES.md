@@ -334,3 +334,24 @@ Frozen contracts live in `docs/P8_P11_CONTRACTS.md` (`62a7c99`). The pinned tool
 - Final pre-pause backup: `backups\void-launcher-source-20261122-135212.zip` (git archive of HEAD). Working tree is clean except user-owned `web_editor/`, which must remain untracked/uncommitted.
 - No active Gradle, ADB or subagent tasks. Memory was 48% at pause. Phone was left awake, unlocked, focused on `com.ark.voidlauncher/.MainActivity`, on a clean HOME; Void Launcher is still not the default HOME.
 - Next session: re-check `git status`/`git log`, verify the device with `mWakefulness` before any input, and pick up any new user request. Keep the established workflow: backup before edits, serialized low-memory build, frequent commits, push when green, no screenshots/temp DB files, and no commit of `web_editor/`.
+
+---
+
+## 14. 2026-11-30 — user preferences and deferred next steps
+
+Recorded as design constraints for future sessions (do not implement in this note; treat as the backlog):
+
+### Design preferences (user, 2026-11-30)
+- **Settings must open full-screen**, not as a modal with a separate background/scrim. Replace the current modal sheet presentation with a full-screen destination.
+- **No rounded corners anywhere.** All buttons, cards, panels, chips and containers use sharp corners (corner radius 0). Audit every `RoundedCornerShape` / `clip(RoundedCornerShape(...))` / `shape = ...` and remove rounding.
+- **Default text font is "Inter".** Set Inter as the default `FontFamily` for the theme typography; bundled or loaded as available. Do not change OEM/system fonts for non-text UI.
+
+### Deferred bugs / tasks
+- **App drawer page label is incorrectly resized.** Investigate the drawer row label layout (likely `Modifier.weight` / text scaling interaction) and fix sizing. (Priority: correctness/visual.)
+- **Split `MainActivity.kt`** (~2,550 lines) into smaller holders: navigation/page state, backup flow, widget flow, editor flow, gesture binding. High risk without UI tests; do in a focused session with device verification.
+- **APP_LIST appearance DataStore persistence tests** and **drawer-nickname scope tests** — follow the pure-policy pattern in `DrawerAppEditPolicy` for any logic that can be extracted.
+- **Inventory export verification** — manually export `voidlauncher-inventory.json` on device and confirm the new `device`/`screen`/`launcherVersion`/`contractVersion` fields match `Shared/ANDROID_WEB_EDITOR_IO_RESPONSE_v1.md` §2.
+- **Web-editor open questions** still pending Ark's confirmation (app icons format, unknown-key preservation, system-widget previews) — see `Shared/ANDROID_WEB_EDITOR_IO_RESPONSE_v1.md` §10.
+
+### Status
+- No code changes were made for these items in this session; they are recorded here and in `instructions.md` so the next session picks them up.
