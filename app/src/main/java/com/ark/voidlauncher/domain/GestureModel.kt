@@ -11,8 +11,7 @@ enum class GestureScope { GLOBAL, PAGE }
 
 enum class GestureAction {
     NONE,
-    ZOOM_IN, ZOOM_OUT,
-    LOCK_SCREEN, LOCK_LAUNCHER,
+    LOCK_SCREEN,
     OPEN_EDITOR, OPEN_MAP, GO_HOME,
     OPEN_SETTINGS, OPEN_APP_DRAWER, OPEN_WIDGET_PICKER,
     TOGGLE_COORDINATES,
@@ -20,10 +19,7 @@ enum class GestureAction {
 }
 
 enum class GestureTrigger {
-    LONG_PRESS, DOUBLE_TAP, TRIPLE_TAP,
-    PINCH_ZOOM_IN, PINCH_ZOOM_OUT,
-    SWIPE_2_UP, SWIPE_2_DOWN, SWIPE_2_LEFT, SWIPE_2_RIGHT,
-    SWIPE_3_UP, SWIPE_3_DOWN, SWIPE_3_LEFT, SWIPE_3_RIGHT,
+    LONG_PRESS, DOUBLE_TAP,
 }
 
 /** One trigger/action pair. Distinct pairs make many-to-one bindings natural. */

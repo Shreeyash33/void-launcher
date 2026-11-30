@@ -51,14 +51,12 @@ class GestureModelTest {
             ),
             byPageCoord = mapOf(
                 coord to setOf(
-                    GestureBinding(GestureTrigger.TRIPLE_TAP, GestureAction.NONE),
+                    GestureBinding(GestureTrigger.DOUBLE_TAP, GestureAction.NONE),
                     GestureBinding(GestureTrigger.LONG_PRESS, GestureAction.NONE),
                 ),
             ),
         )
         assertNull(withNone.actionFor(coord, GestureTrigger.DOUBLE_TAP))
-        assertNull(withNone.actionFor(coord, GestureTrigger.TRIPLE_TAP))
-        assertNull(withNone.actionFor(coord, GestureTrigger.SWIPE_2_UP))
         // A page-level NONE also suppresses the global binding for that trigger.
         assertNull(withNone.actionFor(coord, GestureTrigger.LONG_PRESS))
     }
@@ -67,15 +65,12 @@ class GestureModelTest {
     fun `many triggers can share one action and all resolve correctly`() {
         val homeTriggers = listOf(
             GestureTrigger.DOUBLE_TAP,
-            GestureTrigger.SWIPE_2_UP,
-            GestureTrigger.SWIPE_3_LEFT,
         )
         val bindings = GestureBindings(
             global = homeTriggers.map { GestureBinding(it, GestureAction.GO_HOME) }.toSet(),
             byPageCoord = mapOf(
                 coord to setOf(
                     GestureBinding(GestureTrigger.LONG_PRESS, GestureAction.GO_HOME),
-                    GestureBinding(GestureTrigger.PINCH_ZOOM_IN, GestureAction.GO_HOME),
                 ),
             ),
         )
@@ -86,10 +81,6 @@ class GestureModelTest {
         assertEquals(
             GestureAction.GO_HOME,
             bindings.actionFor(coord, GestureTrigger.LONG_PRESS),
-        )
-        assertEquals(
-            GestureAction.GO_HOME,
-            bindings.actionFor(coord, GestureTrigger.PINCH_ZOOM_IN),
         )
     }
 }

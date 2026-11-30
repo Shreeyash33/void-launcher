@@ -22,9 +22,6 @@ class GestureDispatchTest {
     )
 
     private val unsupportedActions = listOf(
-        GestureAction.ZOOM_IN,
-        GestureAction.ZOOM_OUT,
-        GestureAction.LOCK_LAUNCHER,
         GestureAction.NONE,
     )
 

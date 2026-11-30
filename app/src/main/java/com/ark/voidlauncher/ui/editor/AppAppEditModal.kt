@@ -21,6 +21,22 @@ import androidx.compose.ui.unit.dp
 enum class AppEditScope { GLOBAL, DRAWER_ONLY }
 
 /**
+ * Pure, UI-free policy for the mutually-exclusive nickname scopes.
+ *
+ * GLOBAL writes [AppCustomizationEntity.customNickname] and must clear any
+ * drawer-only nickname; DRAWER_ONLY writes the DataStore nickname and must
+ * clear a previously stored global nickname. The actual persistence is the
+ * caller's job, so this stays JVM-testable.
+ */
+object DrawerAppEditPolicy {
+    fun shouldClearDrawerNickname(scope: AppEditScope): Boolean =
+        scope == AppEditScope.GLOBAL
+
+    fun shouldClearGlobalNickname(scope: AppEditScope, existingGlobalNickname: String?): Boolean =
+        scope == AppEditScope.DRAWER_ONLY && existingGlobalNickname != null
+}
+
+/**
  * Single-app nickname editor opened from the app drawer.
  *
  * Both current labels are shown read-only. SAVE emits the chosen scope and the

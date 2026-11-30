@@ -27,11 +27,7 @@ object GestureDispatch {
         GestureAction.SYSTEM_RECENTS -> GestureTarget.SYSTEM_RECENTS
         GestureAction.SYSTEM_NOTIFICATIONS -> GestureTarget.SYSTEM_NOTIFICATIONS
         GestureAction.LOCK_SCREEN -> GestureTarget.LOCK_SCREEN
-        GestureAction.ZOOM_IN,
-        GestureAction.ZOOM_OUT,
-        GestureAction.LOCK_LAUNCHER,
-        GestureAction.NONE,
-        -> GestureTarget.UNSUPPORTED
+        GestureAction.NONE -> GestureTarget.UNSUPPORTED
     }
 
     fun requiresAccessibility(target: GestureTarget): Boolean = when (target) {

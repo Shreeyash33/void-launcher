@@ -124,6 +124,7 @@ import com.ark.voidlauncher.ui.background.PageBackgroundRenderer
 import com.ark.voidlauncher.ui.customtheme.CustomThemeEditorSheet
 import com.ark.voidlauncher.ui.drawer.AppDrawerOverlay
 import com.ark.voidlauncher.ui.editor.AppAppEditModal
+import com.ark.voidlauncher.ui.editor.DrawerAppEditPolicy
 import com.ark.voidlauncher.ui.editor.AppEditScope
 import com.ark.voidlauncher.ui.editor.AppListWidgetMenuModal
 import com.ark.voidlauncher.ui.editor.AppTypographyEditorSheet
@@ -966,11 +967,17 @@ class MainActivity : ComponentActivity() {
                                         customNickname = nickname,
                                     ),
                             )
-                            prefs.setDrawerNickname(packageName, null)
+                            if (DrawerAppEditPolicy.shouldClearDrawerNickname(editScope)) {
+                                prefs.setDrawerNickname(packageName, null)
+                            }
                         }
                         AppEditScope.DRAWER_ONLY -> {
-                            if (existing?.customNickname != null) {
-                                repository.customizeApp(existing.copy(customNickname = null))
+                            if (DrawerAppEditPolicy.shouldClearGlobalNickname(
+                                    editScope,
+                                    existing?.customNickname,
+                                )
+                            ) {
+                                repository.customizeApp(existing!!.copy(customNickname = null))
                             }
                             prefs.setDrawerNickname(packageName, nickname)
                         }
