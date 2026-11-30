@@ -1332,7 +1332,6 @@ class MainActivity : ComponentActivity() {
                                         exitCanvasEditor()
                                         overview = true
                                     },
-                                    apps = launcherApps,
                                     labelForPackage = { packageName ->
                                         launcherApps.firstOrNull { it.packageName == packageName }
                                             ?.label
@@ -2012,7 +2011,6 @@ private fun HomeScreen(
     onResizeCanvasItem: (GridItemEntity) -> Unit = {},
     onResizeCanvasGeometry: (GridGeometry) -> Boolean = { false },
     onWidgetAction: (GridItemEntity) -> Unit = {},
-    apps: List<AppInfo> = emptyList(),
     labelForPackage: (String) -> String = { it.substringAfterLast('.') },
     appListAppearances: Map<Long, AppListAppearance> = emptyMap(),
     onAppListMenu: (GridItemEntity) -> Unit = {},
