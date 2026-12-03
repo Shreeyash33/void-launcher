@@ -353,5 +353,10 @@ Recorded as design constraints for future sessions (do not implement in this not
 - **Inventory export verification** — manually export `voidlauncher-inventory.json` on device and confirm the new `device`/`screen`/`launcherVersion`/`contractVersion` fields match `Shared/ANDROID_WEB_EDITOR_IO_RESPONSE_v1.md` §2.
 - **Web-editor open questions** still pending Ark's confirmation (app icons format, unknown-key preservation, system-widget previews) — see `Shared/ANDROID_WEB_EDITOR_IO_RESPONSE_v1.md` §10.
 
+### Verified 2026-12-03
+- `scripts/smoke-test.ps1` added and used successfully on the Infinix X669C (wireless ADB): checks wakefulness, installs, launches, dumps UI grid items, scans logcat, cleans up. Only one harmless system `InputManager-JNI` splash-screen warning.
+- Device inventory export verified from the UI (MENU → SETTINGS → BACKUP & RESTORE → EXPORT DEVICE INVENTORY, saved to Downloads). `voidlauncher-inventory.json` (27,171 bytes) contains `version=1`, `launcherVersion=0.6.0`, `contractVersion=1`, `device.manufacturer=INFINIX`, `model=Infinix X669C`, `androidVersion=12`, `sdkInt=31`, `screen=720x1460`, `densityDpi=320`, `density=2`, `orientation=PORTRAIT`, `aspectRatio≈0.493`, 65 apps and 104 system widgets. Matches `Shared/ANDROID_WEB_EDITOR_IO_RESPONSE_v1.md` §2.
+- Sharp-corner preference implemented: all 17 `RoundedCornerShape(...)` sites use `0.dp`, and `MaterialTheme.shapes` overrides all four slots to zero radius.
+
 ### Status
-- No code changes were made for these items in this session; they are recorded here and in `instructions.md` so the next session picks them up.
+- Larger deferred items (full-screen settings clarification, Inter font, drawer label resize, MainActivity split, APP_LIST tests) remain for the next session.
