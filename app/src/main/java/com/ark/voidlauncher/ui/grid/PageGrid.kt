@@ -136,7 +136,7 @@ fun PageGrid(
         val density = LocalDensity.current
         val cellWidthPx = with(density) { cellWidth.roundToPx() }.coerceAtLeast(1)
         val cellHeightPx = with(density) { cellHeight.roundToPx() }.coerceAtLeast(1)
-        val corner = RoundedCornerShape(8.dp)
+        val corner = RoundedCornerShape(0.dp)
         val showGuide = editing || floatingKind != null
 
         if (showGuide) {
@@ -517,7 +517,7 @@ private fun ResizeHandleBox(
                 .size(HANDLE_VISUAL_SIZE)
                 .background(
                     MaterialTheme.colorScheme.primary,
-                    RoundedCornerShape(2.dp),
+                    RoundedCornerShape(0.dp),
                 ),
         )
     }

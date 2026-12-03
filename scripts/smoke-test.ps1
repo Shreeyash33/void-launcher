@@ -1,7 +1,7 @@
 param(
     [string]$Serial = "",
     [string]$ApkPath = "app\build\outputs\apk\debug\app-debug.apk",
-    [switch]$Install,
+    [switch]$Install
 )
 
 # Post-install smoke test for Void Launcher. Text/XML/log evidence only:

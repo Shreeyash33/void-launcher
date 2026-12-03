@@ -4,6 +4,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -110,13 +111,13 @@ data class VoidStyle(
     val skeuoShadow: Color,
 )
 
-/** Light and dark token sets; only alpha is adjusted — no new literal colours. */
+/** Light and dark token sets; only alpha is adjusted â€” no new literal colours. */
 private fun voidStyleFor(scheme: ColorScheme, isDark: Boolean): VoidStyle = when {
     isDark -> VoidStyle(
         glassTint = scheme.surface.copy(alpha = 0.82f),
         glassBorder = scheme.outlineVariant.copy(alpha = 0.70f),
         glassBlurRadius = 18.dp,
-        panelShape = RoundedCornerShape(20.dp),
+        panelShape = RoundedCornerShape(0.dp),
         raisedElevation = 6.dp,
         skeuoHighlight = scheme.onSurface.copy(alpha = 0.10f),
         skeuoShadow = scheme.scrim.copy(alpha = 0.40f),
@@ -125,7 +126,7 @@ private fun voidStyleFor(scheme: ColorScheme, isDark: Boolean): VoidStyle = when
         glassTint = scheme.surface.copy(alpha = 0.78f),
         glassBorder = scheme.outlineVariant.copy(alpha = 0.65f),
         glassBlurRadius = 20.dp,
-        panelShape = RoundedCornerShape(20.dp),
+        panelShape = RoundedCornerShape(0.dp),
         raisedElevation = 5.dp,
         skeuoHighlight = scheme.onPrimary.copy(alpha = 0.55f),
         skeuoShadow = scheme.onSurface.copy(alpha = 0.09f),
@@ -233,6 +234,13 @@ fun VoidTheme(
         MaterialTheme(
             colorScheme = colorScheme,
             typography = VoidTypography,
+            // User preference (2026-11-30): sharp corners everywhere, no rounding.
+            shapes = Shapes(
+                extraSmall = RoundedCornerShape(0.dp),
+                small = RoundedCornerShape(0.dp),
+                medium = RoundedCornerShape(0.dp),
+                large = RoundedCornerShape(0.dp),
+            ),
             content = content,
         )
     }

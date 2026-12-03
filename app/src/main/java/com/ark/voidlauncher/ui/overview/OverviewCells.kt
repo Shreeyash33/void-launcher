@@ -72,7 +72,7 @@ internal fun PageCell(
     val currentDrag = rememberUpdatedState(onDrag)
     val currentDragEnd = rememberUpdatedState(onDragEnd)
 
-    val shape = RoundedCornerShape(8.dp)
+    val shape = RoundedCornerShape(0.dp)
     val containerColor = when {
         isCurrent -> MaterialTheme.colorScheme.primaryContainer
         isSelected -> MaterialTheme.colorScheme.secondaryContainer
@@ -206,7 +206,7 @@ internal fun PlacementPreviewCell(
     onClick: () -> Unit,
 ) {
     val color = MaterialTheme.colorScheme.primary
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(0.dp)
     Box(
         modifier = Modifier
             .offset {
@@ -290,7 +290,7 @@ internal fun DirectionToggle(
     var controlModifier = Modifier
         .offset { IntOffset(x, y) }
         .size(size)
-        .clip(RoundedCornerShape(9.dp))
+        .clip(RoundedCornerShape(0.dp))
         .background(
             MaterialTheme.colorScheme.surface.copy(
                 alpha = if (available && enabled) 0.95f else 0.6f,
@@ -329,7 +329,7 @@ internal fun DragGhostCell(
                 )
             }
             .size(OverviewCellWidth, OverviewCellHeight)
-            .background(color.copy(alpha = 0.10f), RoundedCornerShape(10.dp)),
+            .background(color.copy(alpha = 0.10f), RoundedCornerShape(0.dp)),
         contentAlignment = Alignment.Center,
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {

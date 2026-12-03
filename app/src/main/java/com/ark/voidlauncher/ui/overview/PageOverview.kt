@@ -55,7 +55,7 @@ import kotlin.math.roundToInt
  * Full-screen bird's-eye view of the page graph.
  *
  * Pages are placed on a 2D lattice from their `(coordX, coordY)` (X right, Y
- * up — positive Y renders above the origin) and the whole map can be dragged and pinched. Pan/zoom are the only local
+ * up â€” positive Y renders above the origin) and the whole map can be dragged and pinched. Pan/zoom are the only local
  * state; everything else is derived from the supplied pages, edges and items. On
  * first composition the map is centred on [currentPageId] (or the first page when
  * the current id is not present). Empty and single-page maps are handled without
@@ -362,7 +362,7 @@ fun PageOverview(
             modifier = Modifier
                 .align(Alignment.TopStart)
                 .padding(12.dp)
-                .clip(RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(0.dp))
                 .background(MaterialTheme.colorScheme.surface)
                 .padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -375,7 +375,7 @@ fun PageOverview(
             )
             Spacer(Modifier.width(16.dp))
             Text(
-                text = "PAGE MAP · ${pages.size}",
+                text = "PAGE MAP Â· ${pages.size}",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurface,
             )
@@ -385,13 +385,13 @@ fun PageOverview(
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .padding(12.dp)
-                .clip(RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(0.dp))
                 .background(MaterialTheme.colorScheme.surface)
                 .clickable { menuOpen = true }
                 .padding(horizontal = 14.dp, vertical = 10.dp),
         ) {
             Text(
-                text = "☰",
+                text = "â˜°",
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface,
             )

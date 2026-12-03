@@ -160,7 +160,7 @@ fun GestureSettingsSheet(
                                         } else {
                                             scheme.onSurface.copy(alpha = 0.06f)
                                         },
-                                        RoundedCornerShape(4.dp),
+                                        RoundedCornerShape(0.dp),
                                     )
                                     .clickable {
                                         expandedTrigger = if (expanded) null else trigger
@@ -230,7 +230,7 @@ private fun GestureScopeChip(
                 } else {
                     scheme.onSurface.copy(alpha = 0.06f)
                 },
-                RoundedCornerShape(4.dp),
+                RoundedCornerShape(0.dp),
             )
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 8.dp),
