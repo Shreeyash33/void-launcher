@@ -1221,7 +1221,6 @@ class MainActivity : ComponentActivity() {
                                         .map { it.packageName }.toSet(),
                                     hidden = customizations.filter { it.isHidden }
                                         .map { it.packageName }.toSet(),
-                                    title = currentPage.displayTitle,
                                     coordX = currentPage.coordX,
                                     coordY = currentPage.coordY,
                                     showCoordinateDetail = showCoordinateDetail,
@@ -1359,7 +1358,6 @@ class MainActivity : ComponentActivity() {
 
                         Screen.SETTINGS -> SettingsSurface(
                             themeMode = themeMode,
-                            versionName = versionName,
                             accessibilityEnabled = accessibilityEnabled,
                             onBack = { goBackScreen() },
                             onThemeChange = { scope.launch { prefs.setTheme(it) } },
@@ -2234,7 +2232,6 @@ private fun AppDrawerPage(
     pinned: Set<String>,
     favorites: Set<String>,
     hidden: Set<String>,
-    title: String,
     coordX: Int,
     coordY: Int,
     showCoordinateDetail: Boolean = true,
@@ -2322,19 +2319,14 @@ private fun AppDrawerPage(
                 .align(Alignment.TopEnd)
                 .padding(20.dp),
         ) {
-            Column(horizontalAlignment = Alignment.End) {
+            // Only the current coordinates are useful here; the page title contains
+            // the same numbers and made the label read as two conflicting pairs.
+            if (showCoordinateDetail) {
                 Text(
-                    text = title,
+                    text = "$coordX, $coordY",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
-                if (showCoordinateDetail) {
-                    Text(
-                        text = "$coordX, $coordY",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
             }
         }
     }
