@@ -179,7 +179,6 @@ class MainActivity : ComponentActivity() {
             }
 
             val apps = remember { appRepository.installedApps() }
-            val pinned by prefs.pinnedApps.collectAsState(initial = emptySet())
             val themeMode by prefs.themeMode.collectAsState(initial = ThemeMode.SYSTEM)
             val customPalette by prefs.customPalette.collectAsState(initial = CustomPalette.darkDefault())
             val orientationMode by prefs.orientationMode.collectAsState(initial = OrientationMode.PORTRAIT)
@@ -842,6 +841,54 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
+            /**
+             * PIN in the drawer is a real HOME shortcut: the first press places an
+             * APP_SHORTCUT on the HOME page, the next removes it. The legacy
+             * DataStore flag is kept in sync for older installs.
+             */
+            fun toggleHomeShortcut(packageName: String) {
+                val home = pages.firstOrNull { it.pageId == homePageId }
+                    ?: pages.firstOrNull { it.pageType == PageType.HOME }
+                val existing = items.firstOrNull {
+                    it.itemType == GridItemType.APP_SHORTCUT && it.referenceId == packageName
+                }
+                scope.launch {
+                    prefs.togglePinned(packageName)
+                    if (existing != null) {
+                        repository.removeItem(existing.itemId)
+                        message = "SHORTCUT REMOVED FROM HOME"
+                        return@launch
+                    }
+                    if (home == null) {
+                        message = "NO HOME PAGE"
+                        return@launch
+                    }
+                    for (row in 0 until home.gridRows) {
+                        for (col in 0 until home.gridCols) {
+                            val candidate = GridItemEntity(
+                                pageId = home.pageId,
+                                itemType = GridItemType.APP_SHORTCUT,
+                                col = col,
+                                row = row,
+                                referenceId = packageName,
+                            )
+                            val placed = resolvePlacement(candidate, home, pages, edges, items)
+                            if (placed != null) {
+                                repository.addShortcut(
+                                    packageName = packageName,
+                                    pageId = placed.first,
+                                    col = placed.second.col,
+                                    row = placed.second.row,
+                                )
+                                message = "PINNED TO HOME"
+                                return@launch
+                            }
+                        }
+                    }
+                    message = "NO FREE CELL ON HOME"
+                }
+            }
+
             /** Commits a floating built-in widget. Failure leaves it on the finger. */
             fun dropPendingWidget(col: Int, row: Int): Boolean {
                 val kind = pendingWidgetKind ?: return false
@@ -1216,7 +1263,10 @@ class MainActivity : ComponentActivity() {
                             if (currentPage?.pageType == PageType.APP_DRAWER) {
                                 AppDrawerPage(
                                     apps = drawerApps,
-                                    pinned = pinned,
+                                    pinned = items.asSequence()
+                                        .filter { it.itemType == GridItemType.APP_SHORTCUT }
+                                        .map { it.referenceId }
+                                        .toSet(),
                                     favorites = customizations.filter { it.isFavorite }
                                         .map { it.packageName }.toSet(),
                                     hidden = customizations.filter { it.isHidden }
@@ -1255,7 +1305,7 @@ class MainActivity : ComponentActivity() {
                                             }
                                     },
                                     onLaunch = { appRepository.launch(it) },
-                                    onTogglePin = { scope.launch { prefs.togglePinned(it) } },
+                                    onTogglePin = ::toggleHomeShortcut,
                                     onCustomize = { packageName ->
                                         drawerAppEditPackage = packageName
                                     },
@@ -2308,27 +2358,15 @@ private fun AppDrawerPage(
             pinned = pinned,
             favorites = favorites,
             hidden = hidden,
+            coordX = coordX,
+            coordY = coordY,
+            showCoordinateDetail = showCoordinateDetail,
             listState = drawerListState,
             onBack = onBack,
             onLaunch = onLaunch,
             onTogglePin = onTogglePin,
             onCustomize = onCustomize,
         )
-        GlassPanel(
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(20.dp),
-        ) {
-            // Only the current coordinates are useful here; the page title contains
-            // the same numbers and made the label read as two conflicting pairs.
-            if (showCoordinateDetail) {
-                Text(
-                    text = "$coordX, $coordY",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-            }
-        }
     }
 }
 
