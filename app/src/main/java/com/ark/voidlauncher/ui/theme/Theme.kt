@@ -14,9 +14,11 @@ import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.ark.voidlauncher.R
 import com.ark.voidlauncher.ThemeMode
 import com.ark.voidlauncher.domain.CustomPalette
 import kotlin.math.pow
@@ -196,17 +198,25 @@ private fun CustomPalette.toSchemeOrNull(base: ColorScheme): ColorScheme? {
     )
 }
 
-/** Text-first typography. Sizes come from Material defaults; only the face changes. */
+/** Text-first typography. Sizes come from Material defaults; Inter is the default face. */
 private val BaseTypography = Typography()
+private val InterFontFamily = FontFamily(Font(R.font.inter_variable))
 val VoidTypography = Typography(
-    displayLarge = BaseTypography.displayLarge.copy(fontFamily = FontFamily.Monospace),
-    displayMedium = BaseTypography.displayMedium.copy(fontFamily = FontFamily.Monospace),
-    headlineSmall = BaseTypography.headlineSmall.copy(fontFamily = FontFamily.Monospace),
-    bodyLarge = BaseTypography.bodyLarge.copy(fontFamily = FontFamily.Monospace),
-    bodyMedium = BaseTypography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
-    labelLarge = BaseTypography.labelLarge.copy(fontFamily = FontFamily.Monospace),
-    labelMedium = BaseTypography.labelMedium.copy(fontFamily = FontFamily.Monospace),
-    labelSmall = BaseTypography.labelSmall.copy(fontFamily = FontFamily.Monospace),
+    displayLarge = BaseTypography.displayLarge.copy(fontFamily = InterFontFamily),
+    displayMedium = BaseTypography.displayMedium.copy(fontFamily = InterFontFamily),
+    displaySmall = BaseTypography.displaySmall.copy(fontFamily = InterFontFamily),
+    headlineLarge = BaseTypography.headlineLarge.copy(fontFamily = InterFontFamily),
+    headlineMedium = BaseTypography.headlineMedium.copy(fontFamily = InterFontFamily),
+    headlineSmall = BaseTypography.headlineSmall.copy(fontFamily = InterFontFamily),
+    titleLarge = BaseTypography.titleLarge.copy(fontFamily = InterFontFamily),
+    titleMedium = BaseTypography.titleMedium.copy(fontFamily = InterFontFamily),
+    titleSmall = BaseTypography.titleSmall.copy(fontFamily = InterFontFamily),
+    bodyLarge = BaseTypography.bodyLarge.copy(fontFamily = InterFontFamily),
+    bodyMedium = BaseTypography.bodyMedium.copy(fontFamily = InterFontFamily),
+    bodySmall = BaseTypography.bodySmall.copy(fontFamily = InterFontFamily),
+    labelLarge = BaseTypography.labelLarge.copy(fontFamily = InterFontFamily),
+    labelMedium = BaseTypography.labelMedium.copy(fontFamily = InterFontFamily),
+    labelSmall = BaseTypography.labelSmall.copy(fontFamily = InterFontFamily),
 )
 
 @Composable

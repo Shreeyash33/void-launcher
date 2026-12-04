@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.ark.voidlauncher.data.backup.CustomWidgetBundleManager
 import com.ark.voidlauncher.domain.AppListAppearance
+import com.ark.voidlauncher.domain.AppListAppearanceCodec
 import com.ark.voidlauncher.domain.CustomPalette
 import com.ark.voidlauncher.domain.CustomWidgetBundle
 import com.ark.voidlauncher.domain.GestureAction
@@ -155,42 +156,14 @@ class LauncherPrefs(private val context: Context) {
             decoded.toMap()
         }.getOrDefault(emptyMap())
 
-        /** Encodes appearance overrides as `{"version":1,"entries":{"<itemId>":{...}}}`. */
+        /** Delegates to the pure codec so the encoding is JVM-testable. */
         private fun encodeAppListAppearances(
             appearances: Map<Long, AppListAppearance>,
-        ): String = runCatching {
-            val entries = JSONObject()
-            appearances.forEach { (itemId, appearance) ->
-                val row = JSONObject()
-                appearance.colorHex?.takeIf { it.isNotBlank() }?.let { row.put(JSON_COLOR_HEX, it) }
-                row.put(JSON_DENSE, appearance.dense)
-                entries.put(itemId.toString(), row)
-            }
-            JSONObject()
-                .put(JSON_VERSION, OVERRIDE_VERSION)
-                .put(JSON_ENTRIES, entries)
-                .toString()
-        }.getOrDefault("")
+        ): String = AppListAppearanceCodec.encode(appearances)
 
         /** Unknown ids, bad rows and bad colours are ignored without throwing. */
-        private fun decodeAppListAppearances(raw: String?): Map<Long, AppListAppearance> = runCatching {
-            if (raw.isNullOrBlank()) return@runCatching emptyMap()
-            val root = JSONObject(raw)
-            if (root.optInt(JSON_VERSION, -1) != OVERRIDE_VERSION) return@runCatching emptyMap()
-            val entries = root.optJSONObject(JSON_ENTRIES) ?: return@runCatching emptyMap()
-            val decoded = LinkedHashMap<Long, AppListAppearance>()
-            val keys = entries.keys()
-            while (keys.hasNext()) {
-                val itemId = (keys.next() ?: continue).toLongOrNull() ?: continue
-                val row = entries.opt(itemId.toString()) as? JSONObject ?: continue
-                val colorHex = (row.opt(JSON_COLOR_HEX) as? String)?.takeIf { it.isNotBlank() }
-                decoded[itemId] = AppListAppearance(
-                    colorHex = colorHex,
-                    dense = row.optBoolean(JSON_DENSE, false),
-                )
-            }
-            decoded.toMap()
-        }.getOrDefault(emptyMap())
+        private fun decodeAppListAppearances(raw: String?): Map<Long, AppListAppearance> =
+            AppListAppearanceCodec.decode(raw)
     }
 
     /** Shared DataStore instance so migrations read the same file as prefs. */
