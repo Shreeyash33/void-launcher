@@ -358,5 +358,12 @@ Recorded as design constraints for future sessions (do not implement in this not
 - Device inventory export verified from the UI (MENU → SETTINGS → BACKUP & RESTORE → EXPORT DEVICE INVENTORY, saved to Downloads). `voidlauncher-inventory.json` (27,171 bytes) contains `version=1`, `launcherVersion=0.6.0`, `contractVersion=1`, `device.manufacturer=INFINIX`, `model=Infinix X669C`, `androidVersion=12`, `sdkInt=31`, `screen=720x1460`, `densityDpi=320`, `density=2`, `orientation=PORTRAIT`, `aspectRatio≈0.493`, 65 apps and 104 system widgets. Matches `Shared/ANDROID_WEB_EDITOR_IO_RESPONSE_v1.md` §2.
 - Sharp-corner preference implemented: all 17 `RoundedCornerShape(...)` sites use `0.dp`, and `MaterialTheme.shapes` overrides all four slots to zero radius.
 
+### Completed 2026-12-04
+- **Settings** content now fills the page width (GlassPanel `fillMaxWidth`); the "Void Launcher 0.6.0" footer and its divider were removed.
+- **App drawer label** now shows only the current coordinates (`x, y`) at `labelMedium`; the redundant page title was removed from `AppDrawerPage`.
+- **Inter font** bundled as `app/src/main/res/font/inter_variable.ttf` (Google Fonts variable TTF, 876,576 bytes). `VoidTypography` copies every style with `FontFamily(Font(R.font.inter_variable))`; the former Monospace defaults are gone.
+- **APP_LIST appearance** encode/decode extracted from `LauncherPrefs` into pure `AppListAppearanceCodec` with 3 JVM tests (round trip, invalid input, bad rows/colors).
+- All changes built green (`testDebugUnitTest assembleDebug`) and pushed through `ecd368e`.
+
 ### Status
-- Larger deferred items (full-screen settings clarification, Inter font, drawer label resize, MainActivity split, APP_LIST tests) remain for the next session.
+- Remaining: MainActivity split (#5, high-risk refactor) and Web-editor open questions (#8, blocked on Ark's reply). Device re-verification of the new visuals is still pending because wireless ADB dropped.
