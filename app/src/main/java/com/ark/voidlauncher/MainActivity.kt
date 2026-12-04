@@ -1974,10 +1974,6 @@ private suspend fun placeWidget(
     )
 }
 
-private fun GridItemEntity.isAppListWidget(): Boolean =
-    widgetKind == BuiltInWidgetKind.APP_LIST ||
-        BuiltInWidgets.fromReference(referenceId) == BuiltInWidgetKind.APP_LIST
-
 @Composable
 private fun HomeScreen(
     pages: List<PageInfo>,
