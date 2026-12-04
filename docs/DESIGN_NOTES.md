@@ -367,3 +367,33 @@ Recorded as design constraints for future sessions (do not implement in this not
 
 ### Status
 - Remaining: MainActivity split (#5, high-risk refactor) and Web-editor open questions (#8, blocked on Ark's reply). Device re-verification of the new visuals is still pending because wireless ADB dropped.
+
+---
+
+## 15. 2026-12-04 — drawer redesign, crash recovery, verification
+
+### Hard constraint update
+- **Stop all tasks if memory reaches 70% (user, 2026-12-04).** Tighter than the earlier 80% rule. Check before long Gradle/ADB/scan batches; wait for it to drop before resuming. Post-restart memory was 21.5–23.5%, so all work below stayed within limits.
+
+### Crash recovery
+- Laptop hard-restarted mid-verification. Nothing was lost: all source changes were already committed and pushed, and `git status` was clean on recovery at `6be104c`. Reconnected wireless ADB at `192.168.1.69:46019` (same IP, port changed from earlier sessions) and resumed from the pending tests only.
+
+### Drawer redesign (`da87acc`)
+- Header is now one compact row: drawn left-arrow icon (`BACK` semantics), search field, and small current-coordinate text. The old literal "BACK" label, "APPS" label and separate coordinate panel are gone.
+- Row font reduced to `bodyMedium`; `EDIT`/`PIN` actions are compact `OutlinedButton`s with `labelSmall`, 8×2.dp padding, min 28.dp height, and explicit zero-radius shape.
+- Overall padding reduced (12.dp horizontal / 12.dp vertical).
+- Right-edge jump rail added with `#`, `0-9`, `A`…`Z`. Tapping a bucket scrolls to the first app in it; unavailable buckets are dimmed and non-clickable.
+- **PIN is now real:** it adds/removes an `APP_SHORTCUT` on the HOME page via `toggleHomeShortcut()`, using the same placement resolver as the editor. The drawer highlights pins from actual grid items, not the legacy DataStore flag (the flag is still toggled for old installs).
+
+### Editor theme contrast (`6be104c`)
+- `EditorSheetScaffold` now uses `surface`/`onSurface` instead of `background`/`onBackground`; muted ink alpha raised from 0.55f to 0.78f so text stays readable in both light and dark schemes. No `onBackground` remains in `ui/editor/`.
+
+### Device verification (2026-12-04, after restart)
+- Installed latest debug APK; smoke test: 3 HOME items before pin tests, 0 app-level log errors (only a harmless system splash-screen `InputManager-JNI` warning).
+- Drawer XML confirmed: search field `[124,136][300,168]`, coordinates `[645,136][696,168]`, app labels smaller, compact action buttons, and rail entries `JUMP TO #` / `JUMP TO 0-9` / `JUMP TO A`…`Z`. Tapping `C` jumped the list to `Calculator`, proving the rail works.
+- Controlled PIN test: tapping PIN on the first app showed `PINNED TO HOME`, the button became `UNPIN`, and HOME gained `GRID ITEM APP_SHORTCUT com.JindoBlu.FourPlayers AT 6,0`. Tapping UNPIN changed the button back to `PIN` and HOME returned to 2 items — full round trip verified.
+- App-edit modal opened under both LIGHT and DARK with `EDIT APP`, `DONE`, `GLOBAL`, `DRAWER ONLY`, `CLEAR`, `SAVE` present and no app exceptions. Text colour itself cannot be asserted from uiautomator XML (no screenshots allowed), so the contrast fix is code-verified only.
+- Phone left awake, focused on Void Launcher HOME, theme restored to SYSTEM, no test shortcut left behind. Void Launcher is still not the default HOME.
+
+### Status
+- Remaining: MainActivity split (#5, high-risk refactor, no UI tests) and Web-editor open questions (#8, blocked on Ark). Everything else in the backlog is complete and pushed.
