@@ -84,7 +84,7 @@ fun AppAppEditModal(
             Text(
                 text = packageName,
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.78f),
             )
 
             EditorSectionHeader("Current labels")

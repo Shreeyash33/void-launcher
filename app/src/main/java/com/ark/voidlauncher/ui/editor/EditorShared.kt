@@ -32,7 +32,9 @@ import androidx.compose.ui.unit.dp
 
 // All colours are derived from theme tokens; no literal colours live in the editor.
 private const val HairlineAlpha = 0.12f
-private const val MutedAlpha = 0.55f
+// Muted ink must stay readable in both light and dark schemes; 0.55 was too faint
+// on dark surfaces and read as near-black text in some custom palettes.
+private const val MutedAlpha = 0.78f
 private const val DisabledAlpha = 0.35f
 
 /** Text-first sheet frame: uppercase header, DONE action, scrolling body. */
@@ -45,8 +47,8 @@ internal fun EditorSheetScaffold(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .padding(horizontal = 24.dp, vertical = 32.dp),
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(horizontal = 24.dp, vertical = 24.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -56,12 +58,12 @@ internal fun EditorSheetScaffold(
             Text(
                 text = title.uppercase(),
                 style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onBackground,
+                color = MaterialTheme.colorScheme.onSurface,
             )
             EditorTextAction(text = "DONE", onClick = onDismiss)
         }
         Spacer(modifier = Modifier.height(12.dp))
-        HorizontalDivider(color = MaterialTheme.colorScheme.onBackground.copy(alpha = HairlineAlpha))
+        HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = HairlineAlpha))
         Spacer(modifier = Modifier.height(8.dp))
         content()
     }
