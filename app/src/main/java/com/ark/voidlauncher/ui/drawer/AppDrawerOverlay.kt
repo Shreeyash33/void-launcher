@@ -49,7 +49,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ark.voidlauncher.AppInfo
-import com.ark.voidlauncher.ui.editor.BorderedButtonBorderAlpha
 import com.ark.voidlauncher.ui.editor.BorderedButtonMutedBorderAlpha
 import com.ark.voidlauncher.ui.editor.BorderedButtonMutedColorAlpha
 import kotlinx.coroutines.launch
@@ -76,7 +75,6 @@ private fun bucketOf(label: String): String {
 @Composable
 fun AppDrawerOverlay(
     apps: List<AppInfo>,
-    pinned: Set<String>,
     favorites: Set<String>,
     hidden: Set<String>,
     coordX: Int,
@@ -84,7 +82,6 @@ fun AppDrawerOverlay(
     showCoordinateDetail: Boolean = true,
     onBack: () -> Unit,
     onLaunch: (packageName: String) -> Unit,
-    onTogglePin: (packageName: String) -> Unit,
     onCustomize: (packageName: String) -> Unit,
     modifier: Modifier = Modifier,
     listState: LazyListState = rememberLazyListState(),
@@ -190,9 +187,7 @@ fun AppDrawerOverlay(
                     items(visibleApps, key = { it.packageName }) { app ->
                         DrawerRow(
                             app = app,
-                            isPinned = app.packageName in pinned,
                             onLaunch = { onLaunch(app.packageName) },
-                            onTogglePin = { onTogglePin(app.packageName) },
                             onCustomize = { onCustomize(app.packageName) },
                         )
                         HorizontalDivider(
@@ -281,9 +276,7 @@ private fun CompactAction(
 @Composable
 private fun DrawerRow(
     app: AppInfo,
-    isPinned: Boolean,
     onLaunch: () -> Unit,
-    onTogglePin: () -> Unit,
     onCustomize: () -> Unit,
 ) {
     Row(
@@ -305,12 +298,6 @@ private fun DrawerRow(
             color = MaterialTheme.colorScheme.onBackground.copy(alpha = BorderedButtonMutedColorAlpha),
             borderAlpha = BorderedButtonMutedBorderAlpha,
             onClick = onCustomize,
-        )
-        CompactAction(
-            text = if (isPinned) "UNPIN" else "PIN",
-            color = MaterialTheme.colorScheme.primary,
-            borderAlpha = BorderedButtonBorderAlpha,
-            onClick = onTogglePin,
         )
     }
 }

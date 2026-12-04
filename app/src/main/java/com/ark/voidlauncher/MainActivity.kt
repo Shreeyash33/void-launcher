@@ -841,54 +841,6 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            /**
-             * PIN in the drawer is a real HOME shortcut: the first press places an
-             * APP_SHORTCUT on the HOME page, the next removes it. The legacy
-             * DataStore flag is kept in sync for older installs.
-             */
-            fun toggleHomeShortcut(packageName: String) {
-                val home = pages.firstOrNull { it.pageId == homePageId }
-                    ?: pages.firstOrNull { it.pageType == PageType.HOME }
-                val existing = items.firstOrNull {
-                    it.itemType == GridItemType.APP_SHORTCUT && it.referenceId == packageName
-                }
-                scope.launch {
-                    prefs.togglePinned(packageName)
-                    if (existing != null) {
-                        repository.removeItem(existing.itemId)
-                        message = "SHORTCUT REMOVED FROM HOME"
-                        return@launch
-                    }
-                    if (home == null) {
-                        message = "NO HOME PAGE"
-                        return@launch
-                    }
-                    for (row in 0 until home.gridRows) {
-                        for (col in 0 until home.gridCols) {
-                            val candidate = GridItemEntity(
-                                pageId = home.pageId,
-                                itemType = GridItemType.APP_SHORTCUT,
-                                col = col,
-                                row = row,
-                                referenceId = packageName,
-                            )
-                            val placed = resolvePlacement(candidate, home, pages, edges, items)
-                            if (placed != null) {
-                                repository.addShortcut(
-                                    packageName = packageName,
-                                    pageId = placed.first,
-                                    col = placed.second.col,
-                                    row = placed.second.row,
-                                )
-                                message = "PINNED TO HOME"
-                                return@launch
-                            }
-                        }
-                    }
-                    message = "NO FREE CELL ON HOME"
-                }
-            }
-
             /** Commits a floating built-in widget. Failure leaves it on the finger. */
             fun dropPendingWidget(col: Int, row: Int): Boolean {
                 val kind = pendingWidgetKind ?: return false
@@ -1263,10 +1215,6 @@ class MainActivity : ComponentActivity() {
                             if (currentPage?.pageType == PageType.APP_DRAWER) {
                                 AppDrawerPage(
                                     apps = drawerApps,
-                                    pinned = items.asSequence()
-                                        .filter { it.itemType == GridItemType.APP_SHORTCUT }
-                                        .map { it.referenceId }
-                                        .toSet(),
                                     favorites = customizations.filter { it.isFavorite }
                                         .map { it.packageName }.toSet(),
                                     hidden = customizations.filter { it.isHidden }
@@ -1305,7 +1253,6 @@ class MainActivity : ComponentActivity() {
                                             }
                                     },
                                     onLaunch = { appRepository.launch(it) },
-                                    onTogglePin = ::toggleHomeShortcut,
                                     onCustomize = { packageName ->
                                         drawerAppEditPackage = packageName
                                     },
@@ -2279,7 +2226,6 @@ private fun EditorMenuItem(label: String, onClick: () -> Unit) {
 @Composable
 private fun AppDrawerPage(
     apps: List<AppInfo>,
-    pinned: Set<String>,
     favorites: Set<String>,
     hidden: Set<String>,
     coordX: Int,
@@ -2289,7 +2235,6 @@ private fun AppDrawerPage(
     onBack: () -> Unit,
     onReverseSwipe: (SwipeDirection) -> Unit,
     onLaunch: (packageName: String) -> Unit,
-    onTogglePin: (packageName: String) -> Unit,
     onCustomize: (packageName: String) -> Unit,
 ) {
     val drawerListState = rememberLazyListState()
@@ -2355,7 +2300,6 @@ private fun AppDrawerPage(
     ) {
         AppDrawerOverlay(
             apps = apps,
-            pinned = pinned,
             favorites = favorites,
             hidden = hidden,
             coordX = coordX,
@@ -2364,7 +2308,6 @@ private fun AppDrawerPage(
             listState = drawerListState,
             onBack = onBack,
             onLaunch = onLaunch,
-            onTogglePin = onTogglePin,
             onCustomize = onCustomize,
         )
     }
