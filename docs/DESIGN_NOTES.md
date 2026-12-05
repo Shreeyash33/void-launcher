@@ -397,3 +397,23 @@ Recorded as design constraints for future sessions (do not implement in this not
 
 ### Status
 - Remaining: MainActivity split (#5, high-risk refactor, no UI tests) and Web-editor open questions (#8, blocked on Ark). Everything else in the backlog is complete and pushed.
+
+---
+
+## 16. 2026-12-05 — PIN removal and MainActivity split
+
+### PIN removal (`6210a3e`)
+- User confirmed the drawer PIN option is not wanted; it will be replaced by the APP_LIST widget later. Removed the button, `pinned` parameter, and `toggleHomeShortcut()` entirely from `AppDrawerOverlay` / `AppDrawerPage` / `MainActivity`. Legacy `LauncherPrefs.pinnedApps` API remains for old installs but is no longer surfaced in UI.
+
+### MainActivity split (commits `d9d7ae9`, `51abb70`, `964c0a1`, `ff2db76`)
+- `LauncherHelpers.kt`: shared `isAppListWidget` extension, `MAX_BACKUP_IMAGE_BYTES`, `restoreBackgrounds`, `resolvePlacement`, `placeWidget`.
+- `HomeScreen.kt`: `HomeScreen` + `EditorMenuItem`.
+- `BuiltInWidgetContents.kt`: `ClockWidgetContent`, `PageInfoWidgetContent`, `AppListWidgetContent`.
+- `DrawerPage.kt`: `AppDrawerPage`.
+- `BuiltInWidgetPicker.kt`: `BuiltInWidgetPickerScreen`, `WidgetAppPicker`.
+- All extracted callables are `internal` in the same package; `MainActivity.kt` shrank from 2,557 to 1,836 lines. Navigation state, SAF launchers, editor modals and gesture binding remain in `MainActivity` (deliberate: they share one large state graph and splitting them would need a full holder rewrite with UI verification).
+- Full serialized verification: `.\gradlew --stop` then `--no-daemon --max-workers=1 testDebugUnitTest assembleDebug assembleRelease` — **BUILD SUCCESSFUL in 3m 5s**. No compiler warnings.
+- Phone/ADB was not needed; no device interaction for the split. Memory stayed at 20.6–25.8%, below the new 70% hard limit.
+
+### Status
+- Only remaining backlog item is #8 (Web-editor open questions, blocked on Ark's reply). MainActivity is still the largest file but the UI screens and pure helpers are now separate.
